@@ -64,3 +64,159 @@ header p {
   border: var(--thin) solid var(--ink);
   overflow: hidden;
 }
+
+/* ---------- კუბიკები გრაფიკით ---------- */
+.cell.has-chart {
+  position: relative;
+  cursor: pointer;
+}
+.cell.has-chart:focus-visible { outline: var(--line) solid var(--ink); outline-offset: 2px; }
+
+/* გრაფიკი მთელ კუბიკზე */
+.cell-chart {
+  position: absolute;
+  inset: 0;
+  padding: 8px;
+}
+.cell-chart svg { display: block; width: 100%; height: 100%; }
+
+/* წარწერა: ჩნდება მხოლოდ hover-ზე, ნახევრად გამჭვირვალე ფონით */
+.cell-label {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  padding: 6px 8px;
+  line-height: 1.3;
+  background: rgba(255, 255, 255, 0.85);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.cell.has-chart:hover .cell-label,
+.cell.has-chart:focus-visible .cell-label { opacity: 1; }
+.cell-meta { font-size: 0.68rem; color: #555; }
+.cell-title { font-size: 0.8rem; font-weight: 700; }
+
+/* ---------- ფანჯარა (modal) ---------- */
+.modal {
+  width: min(1100px, calc(100vw - 2 * var(--gap)));
+  max-height: calc(100vh - 2 * var(--gap));
+  padding: 0;
+  border: var(--line) solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+}
+.modal::backdrop { background: rgba(255, 255, 255, 0.85); }
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap);
+  padding: 12px var(--gap);
+  border-bottom: var(--line) solid var(--ink);
+}
+.modal-head h2 { margin: 0; font-size: 1.1rem; }
+
+.modal-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px; height: 32px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+.modal-close svg { display: block; stroke: var(--ink); stroke-width: 1.25; stroke-linecap: round; transition: stroke-width 0.12s; }
+.modal-close:hover svg,
+.modal-close:focus-visible svg { stroke-width: 2.5; }
+
+.modal-body {
+  display: grid;
+  grid-template-columns: 1fr 280px;
+}
+.modal-chart {
+  min-height: 420px;
+  overflow: hidden;
+  padding: var(--gap);
+  border-right: var(--thin) solid var(--ink);
+}
+.modal-chart svg { display: block; width: 100%; height: 100%; }
+
+.modal-info {
+  padding: var(--gap);
+  font-size: 0.9rem;
+}
+.modal-desc {
+  margin: 0 0 var(--gap);
+  font-family: "Noto Serif Georgian", Georgia, serif;
+  line-height: 1.55;
+}
+.modal-meta { margin: 0; }
+.modal-meta dt {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-top: 12px;
+}
+.modal-meta dd { margin: 2px 0 0; }
+.modal-meta a { color: var(--ink); }
+
+/* ---------- ადაპტირება ---------- */
+@media (max-width: 900px) { .grid { --cols: 3 !important; } }
+@media (max-width: 640px) {
+  .grid { --cols: 2 !important; }
+  .modal-body { grid-template-columns: 1fr; }
+  .modal-chart { min-height: 300px; border-right: none; border-bottom: var(--thin) solid var(--ink); }
+}
+
+/* ---------- გრაფიკის საერთო ელემენტები: ჩიპები, tooltip ---------- */
+.chart-wrap { position: relative; }
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-bottom: 12px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+  font: inherit;
+  font-size: 0.78rem;
+  background: none;
+  color: var(--ink);
+  border: none;
+  cursor: pointer;
+}
+.chip[aria-pressed="false"] .chip-label { color: #888; }
+.chip:hover .chip-label { text-decoration: underline; }
+.chip .swatch {
+  width: 11px; height: 11px;
+  border: 2px solid;            /* ფერი = ხაზის ფერი (JS-დან) */
+  background: transparent;      /* გამორთული: მხოლოდ კანტი */
+}
+.chip.ghost { color: #555; text-decoration: underline; }
+
+/* გრაფიკის არე: ფიქსირებული ზომა, tooltip ვერ გაზრდის */
+.chart-plot { position: relative; overflow: hidden; }
+
+.chart-tooltip {
+  position: absolute;
+  pointer-events: none;
+  padding: 1px 3px;
+  font-family: system-ui, sans-serif;
+  font-size: 10px;               /* როგორც D3-ის მაგალითებში */
+  line-height: 1.2;
+  background: rgba(255, 255, 255, 0.85);
+  white-space: nowrap;
+  z-index: 1;
+}
+.chart-tooltip[hidden] { display: none; }
+
+.chart-note {
+  margin: 8px 0 0;
+  font-size: 0.75rem;
+  color: #555;
+}

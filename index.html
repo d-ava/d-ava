@@ -21,6 +21,23 @@
     <main class="grid" id="grid" aria-label="გრაფიკების ბადე"></main>
   </div>
 
+  <!-- გრაფიკის ფანჯარა: იხსნება კუბიკზე დაჭერისას -->
+  <dialog class="modal" id="modal" aria-labelledby="modal-title">
+    <div class="modal-head">
+      <h2 id="modal-title"></h2>
+      <button class="modal-close" id="modal-close" aria-label="დახურვა">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 2 L14 14 M14 2 L2 14"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-chart" id="modal-chart"></div>
+      <aside class="modal-info">
+        <p class="modal-desc" id="modal-desc"></p>
+        <dl class="modal-meta" id="modal-meta"></dl>
+      </aside>
+    </div>
+  </dialog>
+
   <script type="module" src="js/main.js"></script>
 </body>
 </html>
