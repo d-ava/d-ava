@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>მონაცემთა ვიზუალიზაცია</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;700&family=Noto+Serif+Georgian:wght@400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --page: #ffffff;
+      --paper: #ffffff;
+      --ink: #000000;
+      --gap: 8px;
+      --line: 1px;
+      --thin: 0.5px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font-family: "Noto Sans Georgian", system-ui, sans-serif;
+    }
+
+    /* ფიქსირებული ჰედერი: მხოლოდ ქვედა ხაზი, მთელ სიგანეზე */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--paper);
+      border-bottom: var(--line) solid var(--ink);
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 16px;
+    }
+
+    header h1 {
+      margin: 0 0 2px;
+      font-size: clamp(1.1rem, 2.2vw, 1.4rem);
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    header p {
+      margin: 0;
+      font-family: "Noto Serif Georgian", Georgia, serif;
+      font-size: clamp(0.8rem, 1.5vw, 0.95rem);
+      line-height: 1.4;
+    }
+
+    .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--gap);
+    }
+
+    .cell {
+      aspect-ratio: 1 / 1;
+      background: var(--paper);
+      border: var(--thin) solid var(--ink);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <h1>მონაცემთა ვიზუალიზაცია</h1>
+      <p>მონაცემები, რომლებიც ამბავს ყვებიან</p>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <main class="grid" id="grid" aria-label="გრაფიკების ბადე"></main>
+  </div>
+
+  <script>
+    // 3 სვეტი × 10 რიგი = 30 პლეისჰოლდერი
+    const ROWS = 10, COLS = 3;
+    const grid = document.getElementById("grid");
+    for (let i = 0; i < ROWS * COLS; i++) {
+      const cell = document.createElement("div");
+      cell.className = "cell";
+      grid.appendChild(cell);
+    }
+  </script>
+</body>
+</html>
