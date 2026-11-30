@@ -1,0 +1,66 @@
+:root {
+  --page: #ffffff;
+  --paper: #ffffff;
+  --ink: #000000;
+  --gap: 16px;      /* დაშორება კუბიკებს შორის = დაშორება ჰედერიდან პირველ რიგამდე */
+  --line: 1px;
+  --thin: 0.5px;
+  --cols: 4;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: "Noto Sans Georgian", system-ui, sans-serif;
+}
+
+/* ფიქსირებული ჰედერი: მხოლოდ ქვედა ხაზი, მთელ სიგანეზე */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--paper);
+  border-bottom: var(--line) solid var(--ink);
+}
+
+.header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 14px var(--gap);
+}
+
+header h1 {
+  margin: 0 0 2px;
+  font-size: clamp(1.1rem, 2.2vw, 1.4rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+header p {
+  margin: 0;
+  font-family: "Noto Serif Georgian", Georgia, serif;
+  font-size: clamp(0.8rem, 1.5vw, 0.95rem);
+  line-height: 1.4;
+}
+
+.wrap {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--gap);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  gap: var(--gap);
+}
+
+.cell {
+  aspect-ratio: 1 / 1;
+  background: var(--paper);
+  border: var(--thin) solid var(--ink);
+  overflow: hidden;
+}
