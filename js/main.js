@@ -8,6 +8,7 @@ const ROWS = 10, COLS = 4;
 const CHARTS = [
   "space-race.js",
   "space-race-ridges.js",
+  "space-race-globe.js",
 ];
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
