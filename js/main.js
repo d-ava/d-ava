@@ -7,9 +7,10 @@ const ROWS = 10, COLS = 4;
 // სათაური, აღწერა, თარიღი და ა.შ. თავად გრაფიკის ფაილშია (export const meta).
 const CHARTS = [
   "space-race.js",
+  "space-race-ridges.js",
 ];
 
-const MONTHS = ["იან", "თებ", "მარ", "აპრ", "მაი", "ივნ", "ივლ", "აგვ", "სექ", "ოქტ", "ნოე", "დეკ"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 const grid = document.getElementById("grid");
 grid.style.setProperty("--cols", COLS);
@@ -48,12 +49,12 @@ async function setupCell(cell, file, num) {
   } catch (err) {
     // ფაილში შეცდომაა: კუბიკზე ვაჩვენებთ ფაილის სახელს
     label.querySelector(".cell-meta").textContent = num;
-    label.querySelector(".cell-title").textContent = `${file} ვერ ჩაიტვირთა`;
+    label.querySelector(".cell-title").textContent = `${file} failed to load`;
     label.style.opacity = 1;
     cell.classList.remove("has-chart");
     cell.removeAttribute("role");
     cell.removeAttribute("tabindex");
-    console.error(`გრაფიკი "${file}" ვერ ჩაიტვირთა:`, err);
+    console.error(`Chart "${file}" failed to load:`, err);
     return;
   }
 
@@ -66,7 +67,7 @@ async function setupCell(cell, file, num) {
   try {
     await chart.draw(area, { mode: "thumb" });
   } catch (err) {
-    console.error(`გრაფიკი "${title}" ვერ დაიხატა:`, err);
+    console.error(`Chart "${title}" failed to draw:`, err);
   }
 
   cell.addEventListener("click", () => openModal(chart, title));
@@ -75,11 +76,11 @@ async function setupCell(cell, file, num) {
   });
 }
 
-// "2025-10-21" → "21 ოქტ. 2025"; სხვა ფორმატი უცვლელად რჩება
+// "2025-10-21" → "21 Oct 2025"; სხვა ფორმატი უცვლელად რჩება
 function formatDate(value) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || "");
   if (!m) return value || "";
-  return `${+m[3]} ${MONTHS[+m[2] - 1]}. ${m[1]}`;
+  return `${+m[3]} ${MONTHS[+m[2] - 1]} ${m[1]}`;
 }
 
 function loadChart(file) {
@@ -91,9 +92,9 @@ async function openModal(chart, title) {
   modalTitle.textContent = title;
   modalDesc.textContent = meta.desc || "";
   modalMeta.innerHTML = "";
-  addMeta("წყარო", meta.source, meta.link);
-  addMeta("ინსტრუმენტები", meta.tools);
-  addMeta("თარიღი", formatDate(meta.date));
+  addMeta("Source", meta.source, meta.link);
+  addMeta("Tools", meta.tools);
+  addMeta("Date", formatDate(meta.date));
 
   modalChart.innerHTML = "";
   modal.showModal();
@@ -101,7 +102,7 @@ async function openModal(chart, title) {
   try {
     await chart.draw(modalChart, { mode: "full" });
   } catch (err) {
-    modalChart.textContent = "გრაფიკი ვერ ჩაიტვირთა.";
+    modalChart.textContent = "Chart failed to load.";
     console.error(err);
   }
 }

@@ -1,31 +1,44 @@
 <!DOCTYPE html>
-<html lang="ka">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>მონაცემთა ვიზუალიზაცია</title>
+  <title>Data Visualization</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;700&family=Noto+Serif+Georgian:wght@400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700&family=Noto+Serif:wght@400&family=Noto+Sans+Georgian:wght@400;700&family=Noto+Serif+Georgian:wght@400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <header>
     <div class="header-inner">
-      <h1>მონაცემთა ვიზუალიზაცია</h1>
-      <p>მონაცემები, რომლებიც ამბავს ყვებიან</p>
+      <div class="header-text">
+        <h1>Data Visualization</h1>
+        <!-- გამონათქვამი data/quotes.json-იდან (js/quote.js); ეს ტექსტი რჩება, თუ ფაილი ვერ ჩაიტვირთა -->
+        <p class="quote" id="quote">
+          <span class="quote-text" id="quote-text">Data that tells a story</span>
+          <span class="quote-author" id="quote-author"></span>
+        </p>
+      </div>
+      <!-- კონტაქტი: სამომავლოდ href-ში ჩაწერე, მაგ. "mailto:..." -->
+      <a class="header-icon" id="contact" href="#" aria-label="Contact" title="Contact">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <rect x="3" y="5.5" width="18" height="13" rx="1"/>
+          <path d="M3.5 6.5 L12 13 L20.5 6.5"/>
+        </svg>
+      </a>
     </div>
   </header>
 
   <div class="wrap">
-    <main class="grid" id="grid" aria-label="გრაფიკების ბადე"></main>
+    <main class="grid" id="grid" aria-label="Chart grid"></main>
   </div>
 
   <!-- გრაფიკის ფანჯარა: იხსნება კუბიკზე დაჭერისას -->
   <dialog class="modal" id="modal" aria-labelledby="modal-title">
     <div class="modal-head">
       <h2 id="modal-title"></h2>
-      <button class="modal-close" id="modal-close" aria-label="დახურვა">
+      <button class="modal-close" id="modal-close" aria-label="Close">
         <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 2 L14 14 M14 2 L2 14"/></svg>
       </button>
     </div>
@@ -38,6 +51,7 @@
     </div>
   </dialog>
 
+  <script type="module" src="js/quote.js"></script>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>

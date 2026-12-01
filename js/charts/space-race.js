@@ -6,18 +6,18 @@ import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7/+esm";
 
 // ინფორმაცია კუბიკისა და ფანჯრისთვის
 export const meta = {
-  title: "კოსმოსური რბოლა",
-  date: "2025-10-21",   // ფორმატი: წწწწ-თთ-დდ → "21 ოქტ. 2025"
-  desc: "ორბიტული გაშვებების რაოდენობა წლების მიხედვით, 1957–2020. ქვეყანა განისაზღვრება გაშვების ადგილით და ოპერატორით",
+  title: "Space Race",
+  date: "2025-10-21",   // ფორმატი: წწწწ-თთ-დდ → "21 Oct 2025"
+  desc: "Number of orbital launches per year, 1957–2020. Country is determined by launch site and operator.",
   source: "Kaggle — All Space Missions from 1957",
   link: "https://www.kaggle.com/datasets/agirlcoding/all-space-missions-from-1957",
-  tools: "Python (დამუშავება), D3.js",
+  tools: "Python (data prep), D3.js",
 };
 
 const DATA_URL = "data/space-launches.csv";
 
 // თავიდან ჩართული ქვეყნები. დანარჩენები მკრთალად ჩანს და ჩიპებით ირთვება.
-const DEFAULT_ON = ["რუსეთი / სსრკ", "აშშ"];
+const DEFAULT_ON = ["Russia / USSR", "USA"];
 
 // ხაზების გამჭვირვალობა
 const OPACITY = { on: 1, off: 0.15, dimmed: 0.25, offDimmed: 0.08 };
@@ -62,11 +62,11 @@ export async function draw(container, { mode = "full" } = {}) {
 // ---------- უჯრის ვერსია: მხოლოდ ხაზები ----------
 function drawThumb(container, { countries, series, color }) {
   const { width, height } = container.getBoundingClientRect();
-  const W = Math.max(width - 16, 100), H = Math.max(height - 16, 100);
+  const W = Math.max(width, 100), H = Math.max(height, 100);
 
   const onRows = DEFAULT_ON.flatMap(c => series.get(c) ?? []);
   const x = d3.scaleLinear(d3.extent(onRows, d => d.year), [0, W]);
-  const y = d3.scaleLinear([0, d3.max(onRows, d => d.launches)], [H, 4]);
+  const y = d3.scaleLinear([0, d3.max(onRows, d => d.launches)], [H - 1, 1]);
   const line = d3.line(d => x(d.year), d => y(d.launches)).curve(d3.curveMonotoneX);
   const order = [...countries.filter(c => !DEFAULT_ON.includes(c)), ...DEFAULT_ON.slice().reverse()];
 
@@ -92,7 +92,7 @@ function drawFull(container, { countries, series, color }) {
   const plot = wrap.append("div").attr("class", "chart-plot");
   const tooltip = plot.append("div").attr("class", "chart-tooltip").attr("hidden", true);
   wrap.append("p").attr("class", "chart-note")
-    .text(`* ${PARTIAL_YEAR} წლის მონაცემები მხოლოდ აგვისტომდეა.`);
+    .text(`* ${PARTIAL_YEAR} data covers January–August only.`);
 
   // ზომები
   const W = Math.max(container.clientWidth - 32, 320);
@@ -135,7 +135,7 @@ function drawFull(container, { countries, series, color }) {
   svg.append("text")
     .attr("x", m.left - 36).attr("y", m.top - 16)
     .attr("text-anchor", "start").attr("fill", "#000")
-    .text("↑ გაშვებები");
+    .text("↑ Launches");
 
   // ყველა ქვეყნის ხაზი ყოველთვის არსებობს; ჩართვა მხოლოდ სისქეს და სიმკრთალეს ცვლის
   const paths = svg.append("g").attr("fill", "none").attr("clip-path", `url(#${clipId})`)
@@ -154,7 +154,7 @@ function drawFull(container, { countries, series, color }) {
       update();
     });
   master.append("span").attr("class", "swatch").style("border-color", MASTER_COLOR);
-  master.append("span").attr("class", "chip-label").text("ყველა");
+  master.append("span").attr("class", "chip-label").text("All");
 
   // ქვეყნების კვადრატები
   const chip = chips.selectAll("button.chip.country").data(countries).join("button")
@@ -220,7 +220,7 @@ function drawFull(container, { countries, series, color }) {
     // tooltip: გრაფიკის საზღვრებში რჩება, რომ ზომა არ შეიცვალოს
     const scale = svg.node().getBoundingClientRect().width / W;
     tooltip.attr("hidden", null)
-      .html(`<strong>${p.country}</strong> · ${p.year}${p.year === PARTIAL_YEAR ? "*" : ""}: ${p.launches} გაშვება`);
+      .html(`<strong>${p.country}</strong> · ${p.year}${p.year === PARTIAL_YEAR ? "*" : ""}: ${p.launches} ${p.launches === 1 ? "launch" : "launches"}`);
     const tw = tooltip.node().offsetWidth, th = tooltip.node().offsetHeight;
     const px = x(p.year) * scale, py = y(p.launches) * scale;
     const left = Math.max(4, Math.min(px - tw / 2, W * scale - tw - 4));

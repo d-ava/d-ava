@@ -1,0 +1,286 @@
+[
+  {
+    "text": { "en": "The greatest value of a picture is when it forces us to notice what we never expected to see." },
+    "author": { "en": "John W. Tukey" }
+  },
+  {
+    "text": { "en": "All models are wrong, but some are useful." },
+    "author": { "en": "George E. P. Box" }
+  },
+  {
+    "text": { "en": "Above all else show the data." },
+    "author": { "en": "Edward Tufte" }
+  },
+  {
+    "text": { "en": "The purpose of visualization is insight, not pictures." },
+    "author": { "en": "Ben Shneiderman" }
+  },
+  {
+    "text": { "en": "Data! Data! Data! I can't make bricks without clay." },
+    "author": { "en": "Arthur Conan Doyle" }
+  },
+  {
+    "text": { "en": "Numbers have an important story to tell. They rely on you to give them a clear and convincing voice." },
+    "author": { "en": "Stephen Few" }
+  },
+  {
+    "text": { "en": "Not everything that can be counted counts, and not everything that counts can be counted." },
+    "author": { "en": "William Bruce Cameron" }
+  },
+  {
+    "text": { "en": "There are three kinds of lies: lies, damned lies, and statistics." },
+    "author": { "en": "Mark Twain, who credited it to Benjamin Disraeli" }
+  },
+  {
+    "text": { "en": "The world cannot be understood without numbers. But the world cannot be understood with numbers alone." },
+    "author": { "en": "Hans Rosling" }
+  },
+  {
+    "text": { "en": "The numbers have no way of speaking for themselves. We speak for them." },
+    "author": { "en": "Nate Silver" }
+  },
+  {
+    "text": { "en": "If you torture the data long enough, it will confess." },
+    "author": { "en": "Ronald Coase" }
+  },
+  {
+    "text": { "en": "Statistics are like bikinis. What they reveal is suggestive, but what they conceal is vital." },
+    "author": { "en": "Aaron Levenstein" }
+  },
+  {
+    "text": { "en": "He uses statistics as a drunken man uses lamp-posts — for support rather than for illumination." },
+    "author": { "en": "Andrew Lang" }
+  },
+  {
+    "text": { "en": "Statistical thinking will one day be as necessary for efficient citizenship as the ability to read and write." },
+    "author": { "en": "Samuel S. Wilks, paraphrasing H. G. Wells" }
+  },
+  {
+    "text": { "en": "The simple graph has brought more information to the data analyst's mind than any other device." },
+    "author": { "en": "John W. Tukey" }
+  },
+  {
+    "text": { "en": "Без статистики вообще нет жизни." },
+    "author": { "en": "Анатолий Ефремович Новосельцев" }
+  },
+  {
+    "text": { "en": "Статистика знает всё." },
+    "author": { "en": "Анатолий Ефремович Новосельцев" }
+  },
+  {
+    "text": { "en": "The phenomena are the main actors, numbers are the supporting cast." },
+    "author": { "en": "John W. Tukey" }
+  },
+  {
+    "text": { "en": "There is no excuse for failing to plot and look." },
+    "author": { "en": "John W. Tukey" }
+  },
+  {
+    "text": { "en": "There is no more reason to expect one graph to “tell all” than to expect one number to do the same." },
+    "author": { "en": "John W. Tukey" }
+  },
+  {
+    "text": { "en": "Far better an approximate answer to the right question, which is often vague, than an exact answer to the wrong question, which can always be made precise." },
+    "author": { "en": "John W. Tukey" }
+  },
+  {
+    "text": { "en": "The best thing about being a statistician is that you get to play in everyone's backyard." },
+    "author": { "en": "John W. Tukey" }
+  },
+  {
+    "text": { "en": "Graphics is the visual means of resolving logical problems." },
+    "author": { "en": "Jacques Bertin" }
+  },
+  {
+    "text": { "en": "Graphs carry the message home." },
+    "author": { "en": "Henry D. Hubbard" }
+  },
+  {
+    "text": { "en": "Without a plot you are just a person missing a convincing argument." },
+    "author": { "en": "Di Cook" }
+  },
+  {
+    "text": { "en": "Without data you're just another person with an opinion." },
+    "author": { "en": "Unknown (often attributed to W. Edwards Deming)" }
+  },
+  {
+    "text": { "en": "In God we trust. All others must bring data." },
+    "author": { "en": "Unknown (often attributed to W. Edwards Deming)" }
+  },
+  {
+    "text": { "en": "A picture is worth a thousand numbers." },
+    "author": { "en": "Unknown" }
+  },
+  {
+    "text": { "en": "The plural of anecdote is not data." },
+    "author": { "en": "Unknown" }
+  },
+  {
+    "text": { "en": "Correlation does not imply causation." },
+    "author": { "en": "Unknown" }
+  },
+  {
+    "text": { "en": "Getting information from a table is like extracting sunlight from a cucumber." },
+    "author": { "en": "Arthur B. and Henry Farquhar, 1891" }
+  },
+  {
+    "text": { "en": "Models are to be used, but not to be believed." },
+    "author": { "en": "Henri Theil" }
+  },
+  {
+    "text": { "en": "Statisticians, like artists, have the bad habit of falling in love with their models." },
+    "author": { "en": "George E. P. Box" }
+  },
+  {
+    "text": { "en": "Figures won't lie, but liars will figure." },
+    "author": { "en": "Unknown (often attributed to Mark Twain)" }
+  },
+  {
+    "text": { "en": "Facts are stubborn things, but statistics are more pliable." },
+    "author": { "en": "Attributed to Mark Twain" }
+  },
+  {
+    "text": { "en": "Statistics are figures used as arguments." },
+    "author": { "en": "Leonard Louis Levinson" }
+  },
+  {
+    "text": { "en": "You may prove anything by figures." },
+    "author": { "en": "Thomas Carlyle" }
+  },
+  {
+    "text": { "en": "Statistics are like alienists — they will testify for either side." },
+    "author": { "en": "Fiorello H. La Guardia" }
+  },
+  {
+    "text": { "en": "There are two kinds of statistics, the kind you look up and the kind you make up." },
+    "author": { "en": "Rex Stout" }
+  },
+  {
+    "text": { "en": "Do not put faith in what statistics say until you have carefully considered what they do not say." },
+    "author": { "en": "William W. Watt" }
+  },
+  {
+    "text": { "en": "Statistics: the only science that enables different experts using the same figures to draw different conclusions." },
+    "author": { "en": "Evan Esar" }
+  },
+  {
+    "text": { "en": "Smoking is one of the leading causes of statistics." },
+    "author": { "en": "Fletcher Knebel" }
+  },
+  {
+    "text": { "en": "It is easy to lie with statistics, but it is easier to lie without them." },
+    "author": { "en": "Frederick Mosteller" }
+  },
+  {
+    "text": { "en": "Whenever I see an outlier, I never know whether to throw it away or patent it." },
+    "author": { "en": "Bert Gunter" }
+  },
+  {
+    "text": { "en": "Whenever you can, count." },
+    "author": { "en": "Francis Galton" }
+  },
+  {
+    "text": { "en": "Some people hate the very name of statistics, but I find them full of beauty and interest." },
+    "author": { "en": "Francis Galton" }
+  },
+  {
+    "text": { "en": "Errors using inadequate data are much less than those using no data at all." },
+    "author": { "en": "Charles Babbage" }
+  },
+  {
+    "text": { "en": "What nature hath joined together, multiple regression cannot put asunder." },
+    "author": { "en": "Richard Nisbett" }
+  },
+  {
+    "text": { "en": "Tidy datasets are all alike, but every messy dataset is messy in its own way." },
+    "author": { "en": "Hadley Wickham" }
+  },
+  {
+    "text": { "en": "Visualization is fundamentally limited by the number of pixels you can pump to a screen." },
+    "author": { "en": "Hadley Wickham" }
+  },
+  {
+    "text": { "en": "Bad data makes bad models." },
+    "author": { "en": "Cory Doctorow" }
+  },
+  {
+    "text": { "en": "You can observe a lot by watching." },
+    "author": { "en": "Yogi Berra" }
+  },
+  {
+    "text": { "en": "It's generally considered bad practice to use more than six colors in a single display." },
+    "author": { "en": "Ross Ihaka" }
+  },
+  {
+    "text": { "en": "When noise is correlated it becomes music." },
+    "author": { "en": "Anindya Roy" }
+  },
+  {
+    "text": { "en": "Randomness is not the absence of a pattern." },
+    "author": { "en": "Bill Venables" }
+  },
+  {
+    "text": { "en": "It's a random pattern. That's the pattern." },
+    "author": { "en": "Ed Chigliak, “Northern Exposure”" }
+  },
+  {
+    "text": { "en": "Statistics state the status of the state." },
+    "author": { "en": "Leland Wilkinson" }
+  },
+  {
+    "text": { "en": "Merely drawing a plot does not constitute visualization." },
+    "author": { "en": "Robert Gentleman" }
+  },
+  {
+    "text": { "en": "Visualization for large data is an oxymoron — the art is to reduce size before one visualizes." },
+    "author": { "en": "Peter Huber" }
+  },
+  {
+    "text": { "en": "Visualization is an approach to data analysis that stresses a penetrating look at the structure of data." },
+    "author": { "en": "William S. Cleveland" }
+  },
+  {
+    "text": { "en": "Visualizations act as a campfire around which we gather to tell stories." },
+    "author": { "en": "Al Shalloway" }
+  },
+  {
+    "text": { "en": "Words and pictures belong together." },
+    "author": { "en": "Edward Tufte" }
+  },
+  {
+    "text": { "en": "It is better to violate any principle than to place graceless or inelegant marks on paper." },
+    "author": { "en": "Edward Tufte" }
+  },
+  {
+    "text": { "en": "Clutter and confusion are failures of design, not attributes of information." },
+    "author": { "en": "Edward Tufte" }
+  },
+  {
+    "text": { "en": "The single biggest threat to the credibility of a presentation is cherry-picked data." },
+    "author": { "en": "Edward Tufte" }
+  },
+  {
+    "text": { "en": "The goal is to turn data into information, and information into insight." },
+    "author": { "en": "Carly Fiorina" }
+  },
+  {
+    "text": { "en": "It is a capital mistake to theorize before one has data." },
+    "author": { "en": "Arthur Conan Doyle, “A Scandal in Bohemia”" }
+  },
+  {
+    "text": { "en": "To consult the statistician after an experiment is finished is often merely to ask him to conduct a post mortem examination. He can perhaps say what the experiment died of." },
+    "author": { "en": "Ronald A. Fisher" }
+  },
+  {
+    "text": { "en": "Did you ever see such a thing as a drawing of a muchness?" },
+    "author": { "en": "Lewis Carroll, “Alice's Adventures in Wonderland”" }
+  },
+  {
+    "text": { "en": "Probability is expectation founded upon partial knowledge." },
+    "author": { "en": "George Boole" }
+  },
+  {
+    "text": { "en": "The theory of probabilities is at bottom nothing but common sense reduced to calculus." },
+    "author": { "en": "Pierre-Simon Laplace" }
+  }
+]
