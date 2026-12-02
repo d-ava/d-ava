@@ -269,29 +269,3 @@ header .quote.ready { opacity: 1; }
   font-size: 0.75rem;
   color: #555;
 }
-
-/* ---------- დროის ხაზი (▶ + სლაიდერი + წელი) ---------- */
-.timeline {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 10px;
-  font-size: 0.78rem;
-}
-.timeline-play {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px; height: 28px;
-  padding: 0;
-  border: var(--thin) solid var(--ink);
-  border-radius: 50%;
-  background: none;
-  cursor: pointer;
-}
-.timeline-play svg { fill: var(--ink); }
-.timeline-play:hover { background: var(--ink); }
-.timeline-play:hover svg { fill: var(--paper); }
-.timeline-range { flex: 1; accent-color: var(--ink); cursor: pointer; }
-.timeline-year { flex: none; min-width: 3.2em; font-variant-numeric: tabular-nums; font-weight: 700; text-align: right; }

@@ -21,19 +21,23 @@ const DEFAULT_ON = ["Russia / USSR", "USA"];
 
 // ხაზების გამჭვირვალობა
 const OPACITY = { on: 1, off: 0.15, dimmed: 0.25, offDimmed: 0.08 };
-const WIDTH = { on: 2.2, off: 1.2 };
+const WIDTH = { on: 1.4, off: 1 };
 const MASTER_COLOR = "#9a9a9a";
 
 // Y ღერძის მაქსიმუმი 12-ზე ნაკლები არ ხდება: პატარა რიცხვები არ იბერება
 // და ქვეყნების გადართვისას მასშტაბი ნაკლებად ხტება
 const MIN_Y_MAX = 12;
 
-// პასტელური, მაგრამ თეთრ ფონზე საკმარისად მკვეთრი ფერები (CSV-ის რიგით)
+// პასტელური, მაგრამ თეთრ ფონზე საკმარისად მკვეთრი ფერები (CSV-ის რიგით).
+// ყველა შავისთვის: const COLORS = ["#000"];
 const COLORS = [
   "#E3807F", "#6FA3D6", "#7FBF9A", "#EDA85F", "#A98BD1",
   "#E38FBF", "#5FB3B3", "#C2A266", "#8E9FE0", "#D49A8A",
   "#7CC3D9", "#A9C46B", "#C98AD6", "#8FB9A8", "#DDA67F",
 ];
+
+// ათვლა 1950-დან: 1957-მდე ხაზები ნულზე მიდის, როგორც #002-ში
+const START_YEAR = 1950;
 
 // 2020 წლის მონაცემები მხოლოდ აგვისტომდეა
 const PARTIAL_YEAR = 2020;
@@ -46,7 +50,12 @@ function loadData() {
     launches: +d.launches,
   })).then(rows => {
     const countries = [...new Set(rows.map(d => d.country))];
+    // 1950-დან პირველ წლამდე ნულები
+    const firstYear = d3.min(rows, d => d.year);
+    for (const country of countries)
+      for (let year = START_YEAR; year < firstYear; year++) rows.push({ year, country, launches: 0 });
     const series = d3.group(rows, d => d.country);
+    for (const list of series.values()) list.sort((a, b) => a.year - b.year);
     const color = d3.scaleOrdinal(countries, COLORS);
     return { rows, countries, series, color };
   });
@@ -76,7 +85,7 @@ function drawThumb(container, { countries, series, color }) {
   svg.append("g").attr("fill", "none")
     .selectAll("path").data(order).join("path")
     .attr("stroke", c => color(c))
-    .attr("stroke-width", c => (DEFAULT_ON.includes(c) ? 1.5 : 1))
+    .attr("stroke-width", c => (DEFAULT_ON.includes(c) ? 1.1 : 0.8))
     .attr("opacity", c => (DEFAULT_ON.includes(c) ? OPACITY.on : OPACITY.off))
     .attr("d", c => line(series.get(c)));
 
@@ -144,7 +153,7 @@ function drawFull(container, { countries, series, color }) {
     .attr("stroke", c => color(c));
 
   const dot = svg.append("g").attr("display", "none");
-  dot.append("circle").attr("r", 4).attr("stroke", "#000").attr("stroke-width", 1);
+  dot.append("circle").attr("r", 3.5).attr("stroke", "#fff").attr("stroke-width", 1.5);
 
   // მთავარი კვადრატი „ყველა“: სავსე / დიაგონალი / ცარიელი
   const master = chips.append("button").attr("class", "chip").attr("type", "button")

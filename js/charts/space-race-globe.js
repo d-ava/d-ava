@@ -1,4 +1,6 @@
-// კოსმოსური რბოლა — გაშვების ადგილები მოტრიალე გლობუსზე, დროის ხაზით.
+// კოსმოსური რბოლა — გაშვების ადგილები მოტრიალე გლობუსზე, „რაკეტებად“.
+// ყოველი ადგილიდან ზედაპირის მართობულად (დედამიწის ცენტრიდან გარეთ) ადის ერთნაირი სიმაღლის ხაზი —
+// რაკეტა. გაშვებების რაოდენობას ხაზის სისქე აჩვენებს.
 // მონაცემები: data/space-launch-sites.json (მზადდება source/prepare.py-ით).
 // რუკა: world-atlas (Natural Earth, 1:110m). D3: geoOrthographic + canvas.
 
@@ -9,7 +11,7 @@ import * as topojson from "https://cdn.jsdelivr.net/npm/topojson-client@3/+esm";
 export const meta = {
   title: "Space Race — Launch Sites",
   date: "2026-12-01",   // ფორმატი: წწწწ-თთ-დდ → "1 Dec 2026"
-  desc: "Every launch site from 1957 to 2020 on a rotating globe. Circle area shows the number of launches. Press play to watch the sites appear year by year; drag the globe to turn it, hover a site for details.",
+  desc: "All 42 launch sites used from 1957 to 2020, on a rotating globe. Each site is a rocket rising straight up from the Earth's surface; its thickness shows how many launches it has hosted. Drag the globe to turn it, hover a rocket for details.",
   source: "Kaggle — All Space Missions from 1957; map: Natural Earth via world-atlas",
   link: "https://www.kaggle.com/datasets/agirlcoding/all-space-missions-from-1957",
   tools: "Python (data prep), D3.js, TopoJSON, Canvas",
@@ -21,36 +23,30 @@ const WORLD_URL = "https://cdn.jsdelivr.net/npm/world-atlas@2/land-110m.json";
 // ───────── სტილი და პარამეტრები ─────────
 const STYLE = {
   ocean: "#fff",
-  land: "#ececec",
+  land: "#f3ece1",                // ღია კრემისფერი
   coast: "rgba(0,0,0,.45)",
   graticule: "rgba(0,0,0,.07)",
   outline: "#000",
-  dot: "rgba(0,0,0,.78)",
-  dotStroke: "#fff",
-  ring: "#000",                 // რგოლი: ამ წელს აქტიური ადგილი
-  maxRadius: { full: 16, thumb: 9 },   // ყველაზე დიდი წრე (Plesetsk, 1263 გაშვება)
-  spin: { full: 0.12, thumb: 0.2 },    // ავტომატური ტრიალი, გრადუსი კადრზე
-  tilt: -20,                    // გლობუსის დახრა (ჩრდილოეთი ოდნავ ჩვენკენ)
-  startLon: -40,                // საწყისი ხედი
+  // რაკეტა: ძირი მუქი წითელი → წვერო წითელი
+  rocketBase: "#5c0011",
+  rocketTip: "#e0452f",
+  // რაკეტის სიმაღლე — ყველასთვის ერთნაირი, გლობუსის რადიუსის წილად
+  rocketHeight: { full: 0.16, thumb: 0.14 },
+  // სისქე გაშვებების მიხედვით: ხაზის „ფართობი“ (სისქე) კვადრატული ფესვით, როგორც წრეებში —
+  // ასე 4-ჯერ მეტი გაშვება = 2-ჯერ სქელი ხაზი. ყველაზე სქელი = Plesetsk (1263 გაშვება).
+  rocketWidth: { full: [1.2, 9], thumb: [0.8, 5] },   // [მინიმუმი, მაქსიმუმი] პიქსელებში
+  spin: { full: 0.12, thumb: 0.2 },  // ავტომატური ტრიალი, გრადუსი კადრზე
+  tilt: -20,                     // გლობუსის დახრა (ჩრდილოეთი ოდნავ ჩვენკენ)
+  startLon: -40,                 // საწყისი ხედი
 };
-const YEARS = [1957, 2020];
-const PLAY_MS = 450;            // ერთი წლის ხანგრძლივობა დროის ხაზზე
+const THUMB_SCALE = 0.75;        // კუბიკში გლობუსი (რაკეტებთან ერთად) კუბიკის 75%-ია
 const PARTIAL_YEAR = 2020;
 
 // ───────── მონაცემები ─────────
 let dataPromise;
 function loadData() {
   dataPromise ??= Promise.all([d3.json(SITES_URL), d3.json(WORLD_URL)]).then(([sites, world]) => {
-    for (const s of sites) {
-      // დაგროვილი რაოდენობა წლების მიხედვით: cumulative[year] = გაშვებები ამ წლის ჩათვლით
-      let sum = 0;
-      s.cumulative = {};
-      for (let y = YEARS[0]; y <= YEARS[1]; y++) {
-        sum += s.byYear[y] || 0;
-        s.cumulative[y] = sum;
-      }
-      s.coords = [s.lon, s.lat];
-    }
+    for (const s of sites) s.coords = [s.lon, s.lat];
     const land = topojson.feature(world, world.objects.land);
     const maxTotal = d3.max(sites, s => s.total);
     return { sites, land, maxTotal };
@@ -65,7 +61,6 @@ export async function draw(container, { mode = "full" } = {}) {
 }
 
 // ───────── გლობუსი (canvas) ─────────
-// აბრუნებს { setYear, ... } — დროის ხაზი და hover ამით მართავს
 function drawGlobe(container, { sites, land, maxTotal }, { thumb = false, size } = {}) {
   const rect = container.getBoundingClientRect();
   const W = size?.width ?? rect.width, H = size?.height ?? rect.height;
@@ -73,24 +68,37 @@ function drawGlobe(container, { sites, land, maxTotal }, { thumb = false, size }
 
   const canvas = d3.select(container).append("canvas")
     .attr("width", W * dpr).attr("height", H * dpr)
-    .style("display", "block").style("width", `${W}px`).style("height", `${H}px`)
-    .style("cursor", thumb ? null : "grab");
+    .style("display", "block").style("width", `${W}px`).style("height", `${H}px`);
   const ctx = canvas.node().getContext("2d");
   ctx.scale(dpr, dpr);
 
-  const radius = Math.min(W, H) / 2 - (thumb ? 1 : 4);
+  // ზომა: რაკეტები ყველა მხარეს გლობუსის გარეთ გადის, ამიტომ რადიუსი × (1 + სიმაღლე) უნდა ეტეოდეს
+  const height = thumb ? STYLE.rocketHeight.thumb : STYLE.rocketHeight.full;
+  const fit = (Math.min(W, H) / 2) * (thumb ? THUMB_SCALE : 1) - (thumb ? 0 : 6);
+  const radius = fit / (1 + height);
   const projection = d3.geoOrthographic()
     .scale(radius).translate([W / 2, H / 2]).clipAngle(90)
     .rotate([STYLE.startLon, STYLE.tilt]);
   const path = d3.geoPath(projection, ctx);
   const graticule = d3.geoGraticule10();
-  const r = d3.scaleSqrt([0, maxTotal], [0, thumb ? STYLE.maxRadius.thumb : STYLE.maxRadius.full]);
+  const [minW, maxW] = thumb ? STYLE.rocketWidth.thumb : STYLE.rocketWidth.full;
+  const widthOf = d3.scaleSqrt([0, maxTotal], [minW, maxW]);
 
-  const state = { year: YEARS[1], spinning: true, hover: null };
+  const state = { spinning: true, hover: null };
 
-  function visible(s) {
-    const [lambda, phi] = projection.rotate();
-    return d3.geoDistance(s.coords, [-lambda, -phi]) < Math.PI / 2;
+  // რაკეტის ძირი და წვერო ეკრანზე.
+  // ორთოგრაფიულ პროექციაში წერტილი, რომელიც ცენტრიდან (1 + h)-ჯერ შორსაა, ეკრანზეც ზუსტად
+  // (1 + h)-ჯერ შორსაა ცენტრიდან — ამიტომ ზედაპირის მართობული ხაზის წვერო მარტივად ითვლება.
+  // z > 0 — ადგილი ჩვენკენაა (ხილულ ნახევარსფეროზე); z = ცენტრიდან „ჩვენკენ“ მიმართული კომპონენტი.
+  function rocketOf(s) {
+    const [lambda, phi] = d3.geoRotation(projection.rotate())(s.coords).map(d => (d * Math.PI) / 180);
+    const z = Math.cos(phi) * Math.cos(lambda);
+    const [x, y] = projection(s.coords) ?? [NaN, NaN];
+    const [cx, cy] = projection.translate();
+    return { s, z, x, y, tx: cx + (x - cx) * (1 + height), ty: cy + (y - cy) * (1 + height), w: widthOf(s.total) };
+  }
+  function visibleRockets() {
+    return sites.map(rocketOf).filter(r => r.z > 0).sort((a, b) => a.z - b.z);   // შორს მყოფები ჯერ
   }
 
   function render() {
@@ -100,34 +108,19 @@ function drawGlobe(container, { sites, land, maxTotal }, { thumb = false, size }
     if (!thumb) { ctx.beginPath(); path(graticule); ctx.strokeStyle = STYLE.graticule; ctx.lineWidth = 0.5; ctx.stroke(); }
     ctx.beginPath(); path(land); ctx.fillStyle = STYLE.land; ctx.fill();
     ctx.strokeStyle = STYLE.coast; ctx.lineWidth = 0.5; ctx.stroke();
-
-    // წერტილები: წრეები დედამიწის ზედაპირზე (geoCircle) — კიდესთან ელიფსად ბრტყელდება
-    // და ჰორიზონტზე იჭრება. რადიუსი პიქსელებიდან გრადუსებში: px / scale (რადიანი).
-    const toDeg = px => (px / projection.scale()) * 180 / Math.PI;
-    const geoDisc = (center, px) => {
-      const deg = toDeg(px);
-      return d3.geoCircle().center(center).radius(deg).precision(Math.max(deg / 12, 0.1))();
-    };
-    for (const s of sites) {
-      const n = s.cumulative[state.year];
-      if (!n) continue;
-      const rad = Math.max(r(n), thumb ? 1.2 : 2);
-      ctx.beginPath(); path(geoDisc(s.coords, rad));
-      ctx.fillStyle = STYLE.dot; ctx.fill();
-      ctx.lineWidth = thumb ? 0.5 : 0.8; ctx.strokeStyle = STYLE.dotStroke; ctx.stroke();
-      // ამ წელს აქტიური ადგილი (დროის ხაზის დაკვრისას): თხელი რგოლი
-      if (!thumb && state.ringYear && s.byYear[state.year]) {
-        ctx.beginPath(); path(geoDisc(s.coords, rad + 3));
-        ctx.lineWidth = 0.8; ctx.strokeStyle = STYLE.ring; ctx.stroke();
-      }
-      if (s === state.hover) {
-        ctx.beginPath(); path(geoDisc(s.coords, rad + 2));
-        ctx.lineWidth = 1.5; ctx.strokeStyle = STYLE.ring; ctx.stroke();
-      }
-    }
-
     ctx.beginPath(); path({ type: "Sphere" });
     ctx.strokeStyle = STYLE.outline; ctx.lineWidth = 1; ctx.stroke();
+
+    // რაკეტები (გლობუსის კონტურის შემდეგ, რომ მის გარეთ გასული ნაწილიც ჩანდეს)
+    ctx.lineCap = "round";
+    for (const r of visibleRockets()) {
+      const grad = ctx.createLinearGradient(r.x, r.y, r.tx, r.ty);   // ძირიდან წვერომდე
+      grad.addColorStop(0, STYLE.rocketBase);
+      grad.addColorStop(1, STYLE.rocketTip);
+      ctx.beginPath(); ctx.moveTo(r.x, r.y); ctx.lineTo(r.tx, r.ty);
+      ctx.lineWidth = r.s === state.hover ? r.w + 2 : r.w;
+      ctx.strokeStyle = grad; ctx.stroke();
+    }
   }
 
   // ავტომატური ტრიალი; ჩერდება, როცა canvas გვერდიდან ქრება (ფანჯრის დახურვა)
@@ -143,10 +136,10 @@ function drawGlobe(container, { sites, land, maxTotal }, { thumb = false, size }
   }
   requestAnimationFrame(frame);
 
-  return { canvas, projection, state, render, visible, r, W, H };
+  return { canvas, projection, state, visibleRockets, W, H };
 }
 
-// ───────── სრული ვერსია: გლობუსი + hover + გადატრიალება + დროის ხაზი ─────────
+// ───────── სრული ვერსია: გლობუსი + მოტრიალება + hover ─────────
 function drawFull(container, data) {
   const wrap = d3.select(container).append("div").attr("class", "chart-wrap");
   const plot = wrap.append("div").attr("class", "chart-plot");
@@ -156,93 +149,59 @@ function drawFull(container, data) {
   const H = Math.round(Math.min(Math.max(W * 0.72, 300), 470));
   const globe = drawGlobe(plot.node(), data, { size: { width: W, height: H } });
   plot.node().append(tooltip.node());   // tooltip canvas-ის ზემოთ
-  const { canvas, projection, state, visible, r } = globe;
+  const { canvas, projection, state, visibleRockets } = globe;
 
-  // ── გადატრიალება მაუსით ──
+  // ── მოტრიალება მაუსით ──
   let dragging = false;
   canvas.call(d3.drag()
-    .on("start", () => { dragging = true; state.spinning = false; canvas.style("cursor", "grabbing"); hide(); })
+    .on("start", () => { dragging = true; state.spinning = false; hide(); })
     .on("drag", (event) => {
       const k = 75 / projection.scale();
       const [lambda, phi] = projection.rotate();
       projection.rotate([lambda + event.dx * k, Math.max(-80, Math.min(80, phi - event.dy * k))]);
     })
-    .on("end", () => { dragging = false; canvas.style("cursor", "grab"); }));
+    .on("end", () => { dragging = false; }));
 
-  // ── hover ──
+  // ── hover: უახლოესი რაკეტა (მანძილი ხაზის მონაკვეთამდე) ──
   canvas.on("pointermove", (event) => {
     if (dragging) return;
     const [mx, my] = d3.pointer(event);
     let best = null, bestD = Infinity;
-    for (const s of data.sites) {
-      const n = s.cumulative[state.year];
-      if (!n || !visible(s)) continue;
-      const [x, y] = projection(s.coords);
-      const d = Math.hypot(x - mx, y - my);
-      if (d < Math.max(r(n), 2) + 4 && d < bestD) { best = s; bestD = d; }
+    for (const r of visibleRockets()) {
+      const d = segmentDistance(mx, my, r.x, r.y, r.tx, r.ty);
+      if (d < r.w / 2 + 4 && d < bestD) { best = r; bestD = d; }
     }
-    state.spinning = !best && !playing;   // წერტილზე მიტანისას ტრიალი ჩერდება, რომ წაიკითხო
+    state.spinning = !best;               // რაკეტაზე მიტანისას ტრიალი ჩერდება, რომ წაიკითხო
     if (!best) return hide();
-    state.hover = best;
+    state.hover = best.s;
 
-    const n = best.cumulative[state.year];
-    const span = `${best.first}–${Math.min(state.year, best.last)}`;
+    const s = best.s;
     tooltip.attr("hidden", null).html(
-      `<strong>${best.name}</strong> · ${best.country} · ${n} ${n === 1 ? "launch" : "launches"}, ${span}${state.year >= PARTIAL_YEAR && best.last === PARTIAL_YEAR ? "*" : ""}`);
-    const [x, y] = projection(best.coords);
+      `<strong>${s.name}</strong> · ${s.country} · ${s.total.toLocaleString("en")} ${s.total === 1 ? "launch" : "launches"}, ${s.first}–${s.last}${s.last === PARTIAL_YEAR ? "*" : ""}`);
     const tw = tooltip.node().offsetWidth, th = tooltip.node().offsetHeight;
-    const left = Math.max(4, Math.min(x - tw / 2, W - tw - 4));
-    const rad = Math.max(r(n), 2);
-    const top = y - rad - th - 6 >= 0 ? y - rad - th - 6 : y + rad + 6;
+    const tipTop = Math.min(best.y, best.ty);
+    const left = Math.max(4, Math.min(best.tx - tw / 2, W - tw - 4));
+    const top = tipTop - th - 6 >= 0 ? tipTop - th - 6 : Math.max(best.y, best.ty) + 8;
     tooltip.style("left", `${left}px`).style("top", `${top}px`);
   });
-  canvas.on("pointerleave", () => { hide(); if (!playing) state.spinning = true; });
+  canvas.on("pointerleave", () => { hide(); state.spinning = true; });
 
   function hide() {
     state.hover = null;
     tooltip.attr("hidden", true);
   }
 
-  // ── დროის ხაზი ──
-  const bar = wrap.append("div").attr("class", "timeline");
-  const playBtn = bar.append("button").attr("class", "timeline-play").attr("type", "button").attr("aria-label", "Play");
-  const slider = bar.append("input").attr("type", "range").attr("class", "timeline-range")
-    .attr("min", YEARS[0]).attr("max", YEARS[1]).attr("step", 1).attr("aria-label", "Year");
-  const yearLabel = bar.append("span").attr("class", "timeline-year");
-  const stats = wrap.append("p").attr("class", "chart-note");
+  // ── ჯამი ქვემოთ ──
+  const total = d3.sum(data.sites, s => s.total);
+  wrap.append("p").attr("class", "chart-note").text(
+    `${total.toLocaleString("en")} launches from ${data.sites.length} sites, 1957–2020. ` +
+    "Thicker rocket = more launches. * 2020 data covers January–August only.");
+}
 
-  let playing = false, timer = null;
-  const ICON_PLAY = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 2.5 L13 8 L4 13.5 Z"/></svg>`;
-  const ICON_PAUSE = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 2.5 H6.5 V13.5 H4 Z M9.5 2.5 H12 V13.5 H9.5 Z"/></svg>`;
-
-  function setYear(y) {
-    state.year = y;
-    slider.property("value", y);
-    yearLabel.text(y === PARTIAL_YEAR ? `${y}*` : y);
-    const active = data.sites.filter(s => s.cumulative[y]);
-    const total = d3.sum(active, s => s.cumulative[y]);
-    stats.text(`${total.toLocaleString("en")} launches from ${active.length} ${active.length === 1 ? "site" : "sites"} by ${y}.` +
-      (y === PARTIAL_YEAR ? " * 2020 data covers January–August only." : ""));
-  }
-
-  function play() {
-    if (state.year >= YEARS[1]) setYear(YEARS[0]);   // ბოლოდან — თავიდან
-    playing = true; state.ringYear = true; state.spinning = true;
-    playBtn.html(ICON_PAUSE).attr("aria-label", "Pause");
-    timer = d3.interval(() => {
-      if (!canvas.node().isConnected) return stop();
-      if (state.year >= YEARS[1]) return stop();
-      setYear(state.year + 1);
-    }, PLAY_MS);
-  }
-  function stop() {
-    playing = false; state.ringYear = false;
-    timer?.stop(); timer = null;
-    playBtn.html(ICON_PLAY).attr("aria-label", "Play");
-  }
-
-  playBtn.html(ICON_PLAY).on("click", () => (playing ? stop() : play()));
-  slider.on("input", function () { stop(); setYear(+this.value); });
-
-  setYear(YEARS[1]);   // თავიდან ყველა ადგილი ჩანს; ▶ დაკვრა 1957-დან იწყება
+// მანძილი წერტილიდან (px, py) მონაკვეთამდე (ax, ay)–(bx, by)
+function segmentDistance(px, py, ax, ay, bx, by) {
+  const dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy;
+  let t = len2 ? ((px - ax) * dx + (py - ay) * dy) / len2 : 0;
+  t = Math.max(0, Math.min(1, t));
+  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
 }

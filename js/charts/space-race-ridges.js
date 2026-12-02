@@ -29,6 +29,9 @@ const STYLE = {
   topPad: 8,
   axisGap: 14, bottomRoom: 30,
   lineWidth: 1, lineColor: "rgba(0,0,0,.92)", hoverWidth: 2,
+  // ხაზის ფერი სიმაღლით: ბრტყელი ნაწილი შავი, ბორცვი წითლდება, უმაღლესი პიკი — მუქი წითელი.
+  // [მდებარეობა 0…1 (0 = ხაზის ფუძე, 1 = ყველაზე მაღალი პიკი), ფერი]
+  heightRamp: [[0, "#1a1a1a"], [0.08, "#1a1a1a"], [0.4, "#d7301f"], [1, "#5c0011"]],
   fillColor: "#fff",                          // გაუმჭვირვალე: ქედი მალავს უკანა ხაზებს
   offColor: "rgba(0,0,0,.18)",                // გამორთული ხაზი: მკრთალი, არაფერს ფარავს
   axisColor: "rgba(0,0,0,.35)", labelColor: "rgba(0,0,0,.75)", labelSize: 10,
@@ -107,15 +110,26 @@ function rowsPattern(key, n) {
 
 // ───────── 2. ხაზების დახატვა ─────────
 // ზემოდან ქვემოთ: ჯერ ფონის ფერით ივსება (მალავს ზედა ხაზების ნაწილს), მერე ივლება.
-function paintRows(svg, lines, { x, perUnit, topPad, step, off, strokeWidth }) {
+// ყოველ ხაზს თავისი ვერტიკალური გრადიენტი აქვს (SVG linearGradient, userSpaceOnUse):
+// ფუძიდან (base) ყველაზე მაღალი პიკის სიმაღლემდე (peak). ხაზი, რომელიც ამ გრადიენტით ივლება,
+// იმ ფერს იღებს, რა სიმაღლეზეც არის — ასე ბორცვები წითლდება, ბრტყელი ნაწილი შავი რჩება.
+let gradientId = 0;
+function paintRows(svg, lines, { x, perUnit, topPad, step, off, strokeWidth, peak }) {
   const g = svg.append("g");
+  const defs = g.append("defs");
   lines.forEach((l, i) => {
     const base = topPad + i * step, isOff = off.has(l.key);
+    const id = `row-grad-${++gradientId}`;
+    defs.append("linearGradient")
+      .attr("id", id).attr("gradientUnits", "userSpaceOnUse")
+      .attr("x1", 0).attr("x2", 0).attr("y1", base).attr("y2", base - peak)
+      .selectAll("stop").data(STYLE.heightRamp).join("stop")
+      .attr("offset", d => d[0]).attr("stop-color", d => d[1]);
     const yOf = p => base - p.y * perUnit + p.n;
     if (!isOff) g.append("path").attr("fill", STYLE.fillColor)
       .attr("d", d3.area().x(p => x(p.x)).y0(base).y1(yOf)(l.points));
     g.append("path").attr("class", "row-line").datum(l.key)
-      .attr("fill", "none").attr("stroke", isOff ? STYLE.offColor : STYLE.lineColor)
+      .attr("fill", "none").attr("stroke", isOff ? STYLE.offColor : `url(#${id})`)
       .attr("stroke-width", strokeWidth).attr("stroke-linejoin", "round")
       .attr("d", d3.line().x(p => x(p.x)).y(yOf)(l.points));
   });
@@ -144,7 +158,7 @@ function drawThumb(container, { lines, startTime, endTime, maxV }) {
   const x = d3.scaleLinear([startTime, endTime], [0, W]);
 
   const svg = d3.create("svg").attr("viewBox", `0 0 ${W} ${H}`);
-  paintRows(svg, lines, { x, perUnit, topPad: peak + 1, step, off: new Set(), strokeWidth: 0.8 });
+  paintRows(svg, lines, { x, perUnit, topPad: peak + 1, step, off: new Set(), strokeWidth: 0.8, peak });
   container.append(svg.node());
 }
 
@@ -174,7 +188,7 @@ function drawFull(container, data) {
   let rowsG;
   function repaint() {
     rowsG?.remove();
-    rowsG = paintRows(svg, lines, { x, perUnit, topPad, step, off, strokeWidth: STYLE.lineWidth });
+    rowsG = paintRows(svg, lines, { x, perUnit, topPad, step, off, strokeWidth: STYLE.lineWidth, peak: maxV * perUnit });
     rowsG.lower();
   }
 

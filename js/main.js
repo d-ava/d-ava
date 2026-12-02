@@ -9,6 +9,7 @@ const CHARTS = [
   "space-race.js",
   "space-race-ridges.js",
   "space-race-globe.js",
+  "georgia-density-3d.js",
 ];
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
